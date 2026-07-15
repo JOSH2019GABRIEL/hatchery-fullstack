@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hatchery-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hatchery_db
+      POSTGRES_USER: hatchery_user
+      POSTGRES_PASSWORD: hatchery_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - hatchery_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hatchery_user -d hatchery_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: hatchery-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: hatchery_db
+      DB_USERNAME: hatchery_user
+      DB_PASSWORD: hatchery_pass
+      # IMPORTANT: override these in a real deployment (see README).
+      JWT_SECRET: ${JWT_SECRET:-ZmFrZS1kZXYtc2VjcmV0LWtleS1kby1ub3QtdXNlLWluLXByb2R1Y3Rpb24tcGxlYXNlLWNoYW5nZS1tZQ==}
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: hatchery-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  hatchery_pgdata:

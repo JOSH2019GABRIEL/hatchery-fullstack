@@ -1,0 +1,48 @@
+# ============================================================================
+# External configuration for the Hatchery Manager backend.
+#
+# This file is NOT packaged inside the jar — it's meant to be copied next to
+# hatchery-backend.jar (or into a "config" subfolder next to it) so you can
+# edit real values here without rebuilding.
+#
+# Spring Boot automatically picks up, in order of increasing priority:
+#   1. classpath:/application.yml          (packaged inside the jar — defaults)
+#   2. ./application.yml                   (same folder as the jar)
+#   3. ./config/application.yml            (a "config" subfolder next to the jar)
+# Anything you set here overrides the packaged defaults. You only need to
+# list the keys you actually want to change — everything else falls back to
+# the packaged application.yml.
+#
+# Usage:
+#   1. Copy this file to the same folder as hatchery-backend.jar
+#      (either as ./application.yml or ./config/application.yml)
+#   2. Edit the values below for your environment
+#   3. Run: java -jar hatchery-backend.jar
+# ============================================================================
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hatchery_db
+    username: hatchery_user
+    password: hatchery_pass
+
+app:
+  jwt:
+    # Generate your own: openssl rand -base64 48
+    # Must decode to at least 32 bytes for HS256.
+    secret: CHANGE-ME-TO-YOUR-OWN-BASE64-SECRET-AT-LEAST-32-BYTES-LONG
+    expiration-ms: 86400000 # 24 hours
+
+  cors:
+    # Comma-separated list of origins allowed to call this API.
+    # If you're using the bundled single-jar deployment (frontend served
+    # from this same app), CORS is not needed for that traffic — this only
+    # matters if a separately hosted frontend calls this API.
+    allowed-origins: http://localhost:5173
+
+  seed:
+    default-admin-username: admin
+    default-admin-password: admin123 # change this after first login regardless
